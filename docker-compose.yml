@@ -1,0 +1,142 @@
+# Teamwork Graph Lite — local hand-over stack (report §10.1, §10.2, §10.6).
+#
+#   cp .env.example .env   # fill in secrets (see README → Quick start)
+#   docker compose up --build
+#
+# Browser → web (3000) → api (8000) → db (internal network only).
+# The api port is published because OAuth providers redirect the browser to
+# http://localhost:8000/api/integrations/{provider}/callback.
+#
+# Data lives in the named volume `pgdata`. `docker compose down` keeps it;
+# `docker compose down -v` DELETES ALL DATA (accounts, connections, synced content).
+
+name: teamwork-graph-lite
+
+x-backend-env: &backend-env
+  APP_ENV: ${APP_ENV:-development}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  LOG_FORMAT: ${LOG_FORMAT:-json}
+  APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8000}
+  FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3000}
+  DATABASE_URL: postgresql+psycopg://teamwork_app:${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD in .env}@db:5432/${POSTGRES_DB:-teamwork}
+  SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
+  TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:-}
+  SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-168}
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  EMAIL_VERIFICATION_REQUIRED: ${EMAIL_VERIFICATION_REQUIRED:-false}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_FROM: ${SMTP_FROM:-}
+  ATLASSIAN_CLIENT_ID: ${ATLASSIAN_CLIENT_ID:-}
+  ATLASSIAN_CLIENT_SECRET: ${ATLASSIAN_CLIENT_SECRET:-}
+  ATLASSIAN_REDIRECT_URI: ${ATLASSIAN_REDIRECT_URI:-http://localhost:8000/api/integrations/jira/callback}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+  GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8000/api/integrations/google/callback}
+  GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+  GOOGLE_APP_ID: ${GOOGLE_APP_ID:-}
+  LLM_PROVIDER: ${LLM_PROVIDER:-extractive}
+  LLM_API_KEY: ${LLM_API_KEY:-}
+  LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+  LLM_MODEL: ${LLM_MODEL:-}
+  LLM_EFFORT: ${LLM_EFFORT:-medium}
+  EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-hash}
+  EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
+  EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-https://api.openai.com/v1}
+  EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+  METRICS_TOKEN: ${METRICS_TOKEN:-}
+  TELEMETRY_RETENTION_DAYS: ${TELEMETRY_RETENTION_DAYS:-14}
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-teamwork}
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:-teamwork_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?set POSTGRES_ADMIN_PASSWORD in .env}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    networks: [internal]
+    # No published port: the database is reachable only from the internal network.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    build: ./backend
+    image: teamwork-graph-lite-backend:latest
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      DATABASE_ADMIN_URL: postgresql+psycopg://${POSTGRES_ADMIN_USER:-teamwork_admin}:${POSTGRES_ADMIN_PASSWORD}@db:5432/${POSTGRES_DB:-teamwork}
+      DATABASE_APP_ROLE: teamwork_app
+      SESSION_SECRET: ${SESSION_SECRET}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [internal]
+    restart: "no"
+
+  api:
+    image: teamwork-graph-lite-backend:latest
+    restart: unless-stopped
+    environment: *backend-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8000:8000"
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health/ready', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  worker:
+    image: teamwork-graph-lite-backend:latest
+    restart: unless-stopped
+    command: ["python", "-m", "app.worker"]
+    environment: *backend-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks: [internal]
+    healthcheck:
+      # Heartbeat file is touched every loop; stale for > 2 minutes ⇒ unhealthy.
+      test: ["CMD", "python", "-c", "import os,sys,time; sys.exit(0 if time.time() - os.path.getmtime('/tmp/worker-alive') < 120 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://api:8000
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/login"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+networks:
+  internal:
+
+volumes:
+  pgdata:

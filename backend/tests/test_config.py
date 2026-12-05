@@ -50,3 +50,11 @@ def test_unsafe_production_config_is_rejected(override, message):
 def test_unknown_llm_provider_rejected():
     with pytest.raises(ValidationError):
         Settings(_env_file=None, llm_provider="nonexistent")
+
+
+def test_validation_error_does_not_echo_secrets():
+    with pytest.raises(ValidationError) as info:
+        Settings(
+            _env_file=None, **{**GOOD_PROD, "cookie_secure": False, "session_secret": "S3CRET-" + "z" * 40}
+        )
+    assert "S3CRET" not in str(info.value)

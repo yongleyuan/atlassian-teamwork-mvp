@@ -4,6 +4,21 @@ All notable changes are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer
 (`0.x` = pre-release MVP, one minor version per implementation part).
 
+## [0.11.0] — Part 11: Deployment, persistence & backups
+### Added
+- `docker-compose.yml`: db (pgvector, named volume, internal network only), one-shot `migrate`,
+  api, worker and web with health checks and `service_healthy` / `service_completed_successfully`
+  start ordering; `docker compose up --build` starts everything.
+- Backend image built from the conda `environment.yml` (micromamba), frontend Next.js standalone
+  image; both non-root.
+- `scripts/backup.sh` (optional GPG encryption), `scripts/restore.sh`, `scripts/restore-drill.sh`
+  (restores into a new temporary volume and compares row counts).
+- `docs/deployment.md` (local hand-over, online-sharing checklist, Caddy example, RPO/RTO),
+  rewritten README quick start, demo script, Part 11 UAT.
+### Fixed
+- Alembic CLI could not import `app` (`prepend_sys_path`).
+- Settings validation errors no longer echo input values (secrets) — `hide_input_in_errors`.
+
 ## [0.10.0] — Part 10: Web application
 ### Added
 - Next.js 15 + React 19 + TypeScript frontend (`frontend/`): sign-in/up/verify, dashboard,
