@@ -4,6 +4,22 @@ All notable changes are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer
 (`0.x` = pre-release MVP, one minor version per implementation part).
 
+## [0.6.0] — Part 06: Ingestion pipeline & local import
+### Added
+- Source-independent normalized model (`NormalizedRecord`, `PersonRef`, `LinkRef`).
+- Local import of JSON / CSV / Markdown (front matter, meetings, `Name <email>` people),
+  per-item error collection; `docs/data-formats.md`.
+- Persistence pipeline: hash-based idempotent upserts, aliases, person resolution
+  (e-mail → account → name), structural relationships, cross-source MENTIONS,
+  safe mirror deletes, orphan-person GC — one transaction per sync.
+- Sync job runner with per-stage spans, stats, partial-failure reporting; worker process
+  (`python -m app.worker`) with SKIP LOCKED claiming, heartbeats, stale-job requeue,
+  trace retention pruning.
+- Sources/jobs API: list/read/delete sources, trigger sync (idempotent), job status,
+  de-select resources, `POST /api/ingestion/import`, delete uploaded files.
+- Migration `0003`: `local_files` (RLS), `entities.resource_key`, `prune_expired_traces()`.
+- Synthetic Northwind sample dataset (TC-01 shape) and Part 06 UAT.
+
 ## [0.5.0] — Part 05: OAuth connections
 ### Added
 - Provider definitions for Atlassian 3LO (read scopes + offline_access) and Google

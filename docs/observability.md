@@ -46,6 +46,18 @@ Span names are stable identifiers (they are also Prometheus label values). New p
 | `oauth.token.get` | (inside sync/search) | provider, outcome = cached / reused_concurrent_refresh / refreshed / reauth_required / error, token_version |
 | `oauth.token.refresh` | (child of token.get) | provider, token_version, rotated |
 | `oauth.revoke` | — | provider, revoked_at_provider |
+| `sync.<source_type>` (root) | sync | job_id, source_id, source_type, outcome, partial |
+| `sync.fetch` | sync | resources, records, item_errors, complete_resources |
+| `sync.fetch.file` | sync | file_type, size_bytes, records, item_errors |
+| `sync.persist` | sync | created, updated, unchanged, deleted, relationships, mentions, … |
+| `sync.upsert_entities` | sync | records, created, updated, unchanged |
+| `sync.aliases` | sync | aliases |
+| `sync.resolve_people` | sync | people_seen, people_created, rules (matched_email / matched_account / matched_name / created) |
+| `sync.relationships` | sync | created, unresolved |
+| `sync.mentions` | sync | mentions |
+| `sync.mirror_delete` | sync | complete_resources, selected_resources, deleted |
+| `sync.gc_people` | sync | deleted |
+| `sync.index` | sync | entities, indexed_entities, chunks |
 
 ### Retention
 
