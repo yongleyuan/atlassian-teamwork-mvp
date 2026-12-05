@@ -123,4 +123,19 @@ POST /api/ingestion/import | POST /api/sources/{id}/sync
   failing the job; connector-level errors fail the job with a readable message.
 * **Crash recovery:** jobs heartbeat; housekeeping re-queues stale jobs (≤ 3 attempts).
 
+## 7. Connectors
+
+| | Jira Cloud | Google Drive |
+|---|---|---|
+| API base | `api.atlassian.com/ex/jira/{cloudId}/rest/api/3` | `www.googleapis.com/drive/v3` |
+| Selection | projects (`GET /project/search`, verified on save) | Picker file/folder ids (verified with the server token on save) |
+| Fetch | `GET /project/{key}`, `POST /search/jql` (token pagination, 100/page) | `files.get`, `files.list` for folders (depth 2), `export` / `alt=media` |
+| Entities | Project, WorkItem (+ comments in content) | Document / Meeting (by title) |
+| Edges | OWNED_BY lead, ASSIGNED_TO, CREATED_BY, BELONGS_TO project/parent, BLOCKS, RELATED_TO | OWNED_BY owner; MENTIONS via text scan |
+| Change detection | content hash | `modifiedTime` → skip download, reuse text |
+| Resource key | project key | picked file/folder id |
+
+Shared HTTP behaviour (`connectors/http.py`): retries on 429/5xx with `Retry-After`, 404/403
+become per-item errors, 401 fails the job, bodies never leak into errors. Every call is a span.
+
 *Sections on, ingestion, retrieval and AI are added as those parts land.*

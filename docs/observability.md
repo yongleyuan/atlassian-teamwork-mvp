@@ -58,6 +58,12 @@ Span names are stable identifiers (they are also Prometheus label values). New p
 | `sync.mirror_delete` | sync | complete_resources, selected_resources, deleted |
 | `sync.gc_people` | sync | deleted |
 | `sync.index` | sync | entities, indexed_entities, chunks |
+| `jira.fetch_project` | sync | project, issues; events `page` (issues so far) |
+| `jira.list_projects` / `jira.get_project` / `jira.search_page` | sync, selection | method, status_code, attempts; events `retry` |
+| `drive.fetch_resource` | sync | resource_type, records_so_far, complete |
+| `drive.get_file` / `drive.list_children` / `drive.export` / `drive.download` | sync, selection | status_code, attempts; events `retry` |
+| `sources.set_resources` (root) | selection | source_type, added, removed, rejected |
+| `selection.verify_jira` / `selection.verify_drive` | selection | requested, accepted, rejected |
 
 ### Retention
 

@@ -4,6 +4,18 @@ All notable changes are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer
 (`0.x` = pre-release MVP, one minor version per implementation part).
 
+## [0.7.0] — Part 07: Jira Cloud & Google Drive connectors
+### Added
+- Jira Cloud connector: project listing, project details, `search/jql` token pagination,
+  ADF + comments to text, issue links → BLOCKS/RELATED_TO, parent → BELONGS_TO.
+- Google Drive connector: picked files and folders (depth 2), Docs/Slides/Sheets export,
+  text/PDF/DOCX extraction, `modifiedTime` change detection, per-item access errors.
+- Shared provider HTTP helper with retry/backoff, `Retry-After`, error mapping.
+- Resource selection API: `GET /api/sources/{id}/jira/projects`,
+  `PUT /api/sources/{id}/resources` with server-side verification, immediate data removal
+  on de-select, automatic sync.
+- Connector unit tests and end-to-end sync tests with mocked APIs; Part 07 UAT.
+
 ## [0.6.0] — Part 06: Ingestion pipeline & local import
 ### Added
 - Source-independent normalized model (`NormalizedRecord`, `PersonRef`, `LinkRef`).
