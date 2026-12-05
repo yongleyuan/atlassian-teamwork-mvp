@@ -70,4 +70,30 @@ Each request opens a `user_session(user_id)`; an SQLAlchemy `after_begin` hook r
 SameSite=Lax (not Strict) is deliberate: the OAuth provider redirects the browser back with a
 top-level GET, and the session cookie must accompany it so the callback can be bound to the user.
 
-*Sections on OAuth, ingestion, retrieval and AI are added as those parts land.*
+## 5. OAuth connections
+
+```
+Browser            API                                  Provider
+  │ POST /authorize ─►  store sha256(state), user, session, provider, 10-min expiry
+  │ ◄── authorization_url
+  │ ───────────────────────────────────────────────────► consent
+  │ ◄─────────────── 302 /callback?code&state ──────────
+  │ GET /callback ──►  consume state (one-time; same user+session+provider)
+  │                    exchange code ─────────────────► token endpoint
+  │                    identity / accessible sites ───► /me, accessible-resources | userinfo
+  │                    encrypt tokens (Fernet, bound to connection+kind), upsert connection,
+  │                    create data sources (one per Jira site / one per Drive)
+  │ ◄── 303 /sources?oauth=connected   (no code/state/token in the URL)
+```
+
+**Refresh** (`services/oauth.get_access_token`): fast path without locks while the token is
+fresh (60 s skew). Otherwise `SELECT … FOR UPDATE` on the connection row serialises
+refreshers; late arrivals re-read and reuse the winner's token. The write is a
+compare-and-swap on `token_version`, and access token, refresh token (rotated by Atlassian,
+usually absent from Google), expiry and version are updated in one statement.
+`invalid_grant` → `status = reauth_required`; later calls fail fast without network traffic.
+
+**Google Picker:** the browser obtains its own short-lived `drive.file` token through Google
+Identity Services, used only for the Picker; only picked file ids reach the API.
+
+*Sections on, ingestion, retrieval and AI are added as those parts land.*

@@ -10,6 +10,7 @@ product does what the **specification** (docs/spec, report §4, §6, §10.8) pro
 | 02 Database & isolation | [part-02-database.md](part-02-database.md) | §5.3, §10.3, §10.6 |
 | 03 Accounts, sessions & CSRF | [part-03-auth.md](part-03-auth.md) | §10.3, §10.7 |
 | 04 Observability & telemetry | [part-04-observability.md](part-04-observability.md) | §10.7 + telemetry requirement |
+| 05 OAuth connections | [part-05-oauth.md](part-05-oauth.md) | §10.4, §10.8 |
 
 ## How to run a UAT session
 
