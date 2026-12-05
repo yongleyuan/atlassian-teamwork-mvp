@@ -4,6 +4,13 @@ All notable changes are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer
 (`0.x` = pre-release MVP, one minor version per implementation part).
 
+## [0.12.0] — Part 12: Continuous integration (release candidate)
+### Added
+- GitHub Actions: backend lint + full test suite (conda env, pgvector service, Recall@5 gate),
+  frontend type-check/tests/build, Docker image build.
+### Status
+- Release candidate. `v1.0.0` is tagged after UAT with real Jira Cloud and Google Drive credentials.
+
 ## [0.11.0] — Part 11: Deployment, persistence & backups
 ### Added
 - `docker-compose.yml`: db (pgvector, named volume, internal network only), one-shot `migrate`,
