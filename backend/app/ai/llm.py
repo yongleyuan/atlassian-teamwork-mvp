@@ -72,7 +72,9 @@ class ExtractiveLLM:
         needed = max(1, math.ceil(len(q_terms) * 0.34))
         candidates: list[tuple[int, int, int, str, str]] = []  # (overlap, -rank, -len, sid, sentence)
         best_block = 0
-        for rank, (sid, body) in enumerate(_EVIDENCE.findall(user.split("Question:", 1)[0])):
+        # Only numbered evidence is citable: cut off graph facts and the question before parsing blocks.
+        evidence_part = re.split(r"\n(?:Graph facts|Question:)", user, maxsplit=1)[0]
+        for rank, (sid, body) in enumerate(_EVIDENCE.findall(evidence_part)):
             sentences = [s.strip(" -•*#>\t") for s in _SENTENCE.split(body)]
             scored = [(len(q_terms & _terms(s)), s) for s in sentences if len(s) >= 8]
             block_score = max((o for o, _ in scored), default=0)

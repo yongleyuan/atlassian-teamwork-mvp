@@ -15,6 +15,7 @@ product does what the **specification** (docs/spec, report §4, §6, §10.8) pro
 | 07 Jira & Drive connectors | [part-07-connectors.md](part-07-connectors.md) | §4.2, §4.4, §10.3, §10.8 |
 | 08 Indexing, search & graph | [part-08-retrieval.md](part-08-retrieval.md) | §5.5, §5.6, §6.2, TC-03/04/06 |
 | 09 AI assistant | [part-09-assistant.md](part-09-assistant.md) | §4.2, §5.6, §6.2, TC-05/06/07 |
+| 10 Web application | [part-10-frontend.md](part-10-frontend.md) | §5.7, §7, §10.3, §10.8 |
 
 ## How to run a UAT session
 

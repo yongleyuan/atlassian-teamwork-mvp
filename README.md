@@ -37,6 +37,7 @@ conda env create -f backend/environment.yml
 conda activate teamwork-graph
 make test-unit            # fast unit tests, no database required
 make test-db              # starts a throwaway pgvector container, runs DB tests
+cd frontend && npm install && npm test   # frontend unit tests
 ```
 
 Further sections (database, full stack, OAuth set-up) are added as the corresponding parts land.
