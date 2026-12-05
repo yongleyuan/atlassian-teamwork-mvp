@@ -65,6 +65,8 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://api.openai.com/v1"
     llm_model: str = ""
     llm_timeout_seconds: float = 60.0
+    llm_effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"  # anthropic only
+    chat_rate_limit_per_minute: int = 20
     embedding_provider: Literal["hash", "openai"] = "hash"
     embedding_api_key: str = ""
     embedding_base_url: str = "https://api.openai.com/v1"
