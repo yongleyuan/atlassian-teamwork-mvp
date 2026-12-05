@@ -74,7 +74,16 @@ def upsert_entities(
     # Last record wins if a source yields the same external id twice.
     deduped = {r.external_id: r for r in records}
     for rec in deduped.values():
-        digest = content_hash(rec.entity_type, rec.title, rec.content, rec.source_url, rec.attributes)
+        # Edges are part of the hash: a new assignee must re-index the item even if its text is unchanged.
+        digest = content_hash(
+            rec.entity_type,
+            rec.title,
+            rec.content,
+            rec.source_url,
+            rec.attributes,
+            sorted((rel, p.email, p.account_id, p.display_name) for rel, p in rec.people),
+            sorted((lk.relation_type, lk.target, lk.alias_type, lk.reverse) for lk in rec.links),
+        )
         values = dict(
             entity_type=rec.entity_type,
             title=rec.title,

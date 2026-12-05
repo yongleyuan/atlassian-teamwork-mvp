@@ -25,6 +25,7 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from app.config import Settings
 
 log = logging.getLogger(__name__)
+_warned_dev_key = False
 
 
 class TokenDecryptionError(Exception):
@@ -51,7 +52,10 @@ class TokenCipher:
             return cls([k.encode() for k in configured])
         if settings.is_production:  # pragma: no cover - Settings already rejects this
             raise ValueError("TOKEN_ENCRYPTION_KEY is required in production")
-        log.warning("TOKEN_ENCRYPTION_KEY not set; deriving a development key from SESSION_SECRET")
+        global _warned_dev_key
+        if not _warned_dev_key:
+            log.warning("TOKEN_ENCRYPTION_KEY not set; deriving a development key from SESSION_SECRET")
+            _warned_dev_key = True
         return cls([_derive_dev_key(settings.session_secret)])
 
     def encrypt(self, plaintext: str, *, connection_id: uuid.UUID, kind: str) -> bytes:
