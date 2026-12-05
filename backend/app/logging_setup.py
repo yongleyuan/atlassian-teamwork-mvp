@@ -52,8 +52,10 @@ def configure_logging(level: str = "INFO") -> None:
     handler = logging.StreamHandler()
     handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
     handler.addFilter(RedactingFilter())
+    handler._teamwork_handler = True  # type: ignore[attr-defined]
     root = logging.getLogger()
-    root.handlers = [handler]
+    # Replace only our own handler (idempotent across create_app() calls); keep others such as test capture.
+    root.handlers = [h for h in root.handlers if not getattr(h, "_teamwork_handler", False)] + [handler]
     root.setLevel(level.upper())
     # httpx logs full URLs at INFO; keep it quiet so query strings never reach logs.
     logging.getLogger("httpx").setLevel(logging.WARNING)

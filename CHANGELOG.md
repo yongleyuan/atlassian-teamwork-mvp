@@ -4,6 +4,20 @@ All notable changes are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer
 (`0.x` = pre-release MVP, one minor version per implementation part).
 
+## [0.3.0] — Part 03: Accounts, sessions & CSRF
+### Added
+- Register / verify-email / login / logout / me endpoints (`/api/auth/*`).
+- argon2id password hashing, timing-equalised login, generic error messages.
+- Server-side sessions: random cookie token, SHA-256 stored, rotation on login,
+  sliding `last_seen_at`, expiry and revocation.
+- Cookies: `tg_session` HttpOnly + SameSite=Lax (+ Secure), `tg_csrf` for the
+  synchronizer CSRF token (HMAC of session token); Origin check on unsafe methods.
+- Account lockout after 5 failures (15 min) and per-IP rate limits (auth + global API).
+- E-mail verification (SMTP, or logged link in development), one-time tokens.
+- Security headers middleware, restricted CORS, audit events.
+### Fixed
+- `configure_logging` no longer removes other root handlers.
+
 ## [0.2.0] — Part 02: Database & isolation
 ### Added
 - SQLAlchemy models + hand-written Alembic migration `0001` for auth, integrations,

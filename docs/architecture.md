@@ -56,4 +56,18 @@ BLOCKS, RELATED_TO, RECORDED_IN` (spec §5.3).
 Each request opens a `user_session(user_id)`; an SQLAlchemy `after_begin` hook runs
 `set_config('app.current_user_id', <id>, true)` at the start of every transaction.
 
-*Sections on auth, OAuth, ingestion, retrieval and AI are added as those parts land.*
+## 4. Authentication & request security
+
+| Concern | Mechanism |
+|---------|-----------|
+| Passwords | argon2id; unknown e-mails still run one hash (uniform timing); same error for every failure |
+| Sessions | 32-byte random token in `tg_session` (HttpOnly, SameSite=Lax, Secure in prod); DB stores SHA-256 only; new session on every login |
+| CSRF | `tg_csrf` = HMAC(SESSION_SECRET, session token), echoed in `X-CSRF-Token` on POST/PUT/PATCH/DELETE; `Origin` must be the frontend or API origin |
+| Brute force | 5 failures → 15-minute lock; per-IP limits on auth routes and on all `/api/*` |
+| Identity source | `current_user` (cookie → session) is the **only** origin of `user_id`; `user_db` opens an RLS-scoped session for it |
+| Headers | nosniff, DENY framing, `Referrer-Policy: no-referrer` (OAuth codes never leak via Referer), `no-store` on API, HSTS in prod |
+
+SameSite=Lax (not Strict) is deliberate: the OAuth provider redirects the browser back with a
+top-level GET, and the session cookie must accompany it so the callback can be bound to the user.
+
+*Sections on OAuth, ingestion, retrieval and AI are added as those parts land.*

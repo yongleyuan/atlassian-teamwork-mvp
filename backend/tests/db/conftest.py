@@ -112,3 +112,53 @@ def make_user(app_engine: Engine):
             return user.id
 
     return _make
+
+
+# --------------------------------------------------------------------------- API helpers
+@pytest.fixture
+def settings_factory(app_url: str):
+    from app.config import Settings
+
+    def _make(**overrides) -> Settings:  # noqa: ANN003
+        base = dict(
+            _env_file=None,
+            app_env="test",
+            database_url=app_url,
+            session_secret="test-session-secret-" + "x" * 32,
+            token_encryption_key="",
+            frontend_origin="http://localhost:3000",
+        )
+        base.update(overrides)
+        return Settings(**base)
+
+    return _make
+
+
+@pytest.fixture
+def client_factory(settings_factory):
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    def _make(**overrides) -> TestClient:  # noqa: ANN003
+        return TestClient(create_app(settings_factory(**overrides)), base_url="http://localhost:8000")
+
+    return _make
+
+
+@pytest.fixture
+def client(client_factory):
+    return client_factory()
+
+
+PASSWORD = "a-strong-password-123"
+
+
+def signup_and_login(client, email: str, password: str = PASSWORD):  # noqa: ANN001, ANN201
+    """Register + login; afterwards the client sends the CSRF header automatically."""
+    r = client.post("/api/auth/register", json={"email": email, "password": password})
+    assert r.status_code == 201, r.text
+    r = client.post("/api/auth/login", json={"email": email, "password": password})
+    assert r.status_code == 200, r.text
+    client.headers["X-CSRF-Token"] = client.cookies.get("tg_csrf")
+    return r.json()

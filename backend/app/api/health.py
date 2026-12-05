@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
 from app.db import check_database
@@ -17,8 +17,8 @@ def live() -> dict[str, str]:
 
 
 @router.get("/health/ready")
-def ready() -> JSONResponse:
+def ready(request: Request) -> JSONResponse:
     """Ready to serve traffic: the database answers. Only booleans are exposed."""
-    db_ok = check_database()
+    db_ok = check_database(request.app.state.engine)
     body = {"status": "ok" if db_ok else "unavailable", "checks": {"database": db_ok}}
     return JSONResponse(body, status_code=200 if db_ok else 503)
