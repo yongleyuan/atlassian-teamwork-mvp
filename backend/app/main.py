@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
-from app.api import auth, health, telemetry
+from app.api import auth, health, integrations, telemetry
 from app.config import Settings, get_settings
+from app.crypto import TokenCipher
 from app.db import get_engine
 from app.logging_setup import configure_logging
 from app.middleware import ApiRateLimitMiddleware, RequestContextMiddleware, SecurityHeadersMiddleware
@@ -31,6 +33,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.engine = get_engine(settings.database_url)  # lazy: connects on first use
     app.state.rate_limiter = RateLimiter()
+    app.state.token_cipher = TokenCipher.from_settings(settings)
+    # One pooled client for provider calls; never follows redirects silently.
+    app.state.http_client = httpx.Client(
+        follow_redirects=False, headers={"User-Agent": "teamwork-graph-lite"}
+    )
     set_sink(DatabaseSink(app.state.engine) if settings.telemetry_persist else NullSink())
 
     # Order: last added runs first.
@@ -49,6 +56,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health.router)
     app.include_router(auth.router)
     app.include_router(telemetry.router)
+    app.include_router(integrations.router)
     return app
 
 
