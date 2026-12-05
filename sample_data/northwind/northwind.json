@@ -1,0 +1,161 @@
+{
+  "_notice": "SYNTHETIC SAMPLE DATA — fictional company 'Northwind Labs'. Not real people, projects or customers.",
+  "people": [
+    {"name": "Alice Chen", "email": "alice.chen@northwind.example"},
+    {"name": "Bob Martinez", "email": "bob.martinez@northwind.example"},
+    {"name": "Carol Singh", "email": "carol.singh@northwind.example"},
+    {"name": "David Kim", "email": "david.kim@northwind.example"},
+    {"name": "Emma Novak", "email": "emma.novak@northwind.example"},
+    {"name": "Farah Haddad", "email": "farah.haddad@northwind.example"}
+  ],
+  "projects": [
+    {
+      "key": "APP",
+      "name": "Project Apollo",
+      "description": "Relaunch of the customer self-service portal with a new checkout and online payments. Target launch: 18 January 2027.",
+      "lead": {"name": "Alice Chen", "email": "alice.chen@northwind.example"},
+      "status": "Active"
+    },
+    {
+      "key": "ORI",
+      "name": "Orion Data Platform",
+      "description": "Modernise the analytics data platform: streaming event ingestion, a clean customer warehouse and a data retention policy.",
+      "lead": {"name": "Bob Martinez", "email": "bob.martinez@northwind.example"},
+      "status": "Active"
+    },
+    {
+      "key": "VEGA",
+      "name": "Vega Mobile App",
+      "description": "Mobile app for field technicians with offline work orders and push notifications.",
+      "lead": {"name": "Carol Singh", "email": "carol.singh@northwind.example"},
+      "status": "Planning"
+    }
+  ],
+  "work_items": [
+    {
+      "key": "APP-101",
+      "title": "Integrate payment gateway API",
+      "description": "Integrate the PayBridge payment gateway into the portal checkout as described in the API integration plan. Implementation is blocked until the vendor sandbox credentials are issued (see APP-102).",
+      "status": "In Progress",
+      "priority": "High",
+      "type": "Story",
+      "project": "APP",
+      "assignee": {"name": "David Kim", "email": "david.kim@northwind.example"},
+      "reporter": {"name": "Alice Chen", "email": "alice.chen@northwind.example"},
+      "blocked_by": ["APP-102"],
+      "due_date": "2026-12-19",
+      "labels": ["payments", "integration"]
+    },
+    {
+      "key": "APP-102",
+      "title": "Obtain vendor sandbox credentials",
+      "description": "Request PayBridge sandbox credentials. Waiting on Legal to approve the vendor data processing agreement (DPA) before the vendor will issue credentials.",
+      "status": "Blocked",
+      "priority": "High",
+      "type": "Task",
+      "project": "APP",
+      "assignee": {"name": "Emma Novak", "email": "emma.novak@northwind.example"},
+      "reporter": {"name": "Alice Chen", "email": "alice.chen@northwind.example"},
+      "labels": ["payments", "legal"]
+    },
+    {
+      "key": "APP-103",
+      "title": "Redesign checkout page",
+      "description": "Implement the one-page checkout from the checkout redesign spec. Goal: raise checkout conversion by 15%.",
+      "status": "In Review",
+      "priority": "Medium",
+      "type": "Story",
+      "project": "APP",
+      "assignee": {"name": "Farah Haddad", "email": "farah.haddad@northwind.example"},
+      "reporter": {"name": "Alice Chen", "email": "alice.chen@northwind.example"},
+      "labels": ["ux"]
+    },
+    {
+      "key": "APP-104",
+      "title": "Load test the portal",
+      "description": "Run load tests at 5,000 concurrent users against staging before launch. Needs clean customer data in the warehouse first.",
+      "status": "To Do",
+      "priority": "Medium",
+      "type": "Task",
+      "project": "APP",
+      "assignee": {"name": "David Kim", "email": "david.kim@northwind.example"},
+      "reporter": {"name": "Alice Chen", "email": "alice.chen@northwind.example"},
+      "related": ["APP-101"],
+      "labels": ["performance"]
+    },
+    {
+      "key": "APP-105",
+      "title": "Accessibility audit (WCAG 2.2)",
+      "description": "Audit the portal against WCAG 2.2 AA and fix all critical findings.",
+      "status": "Done",
+      "priority": "Low",
+      "type": "Task",
+      "project": "APP",
+      "assignee": {"name": "Farah Haddad", "email": "farah.haddad@northwind.example"},
+      "reporter": {"name": "Alice Chen", "email": "alice.chen@northwind.example"},
+      "labels": ["accessibility"]
+    },
+    {
+      "key": "ORI-201",
+      "title": "Migrate event pipeline to streaming ingestion",
+      "description": "Replace the nightly batch import with streaming ingestion so events reach the warehouse within five minutes.",
+      "status": "In Progress",
+      "priority": "High",
+      "type": "Epic",
+      "project": "ORI",
+      "assignee": {"name": "Bob Martinez", "email": "bob.martinez@northwind.example"},
+      "reporter": {"name": "Bob Martinez", "email": "bob.martinez@northwind.example"},
+      "labels": ["streaming"]
+    },
+    {
+      "key": "ORI-202",
+      "title": "Define data retention policy",
+      "description": "Agree retention periods for raw events and aggregates with Legal; see the data retention policy draft.",
+      "status": "To Do",
+      "priority": "High",
+      "type": "Task",
+      "project": "ORI",
+      "assignee": {"name": "Emma Novak", "email": "emma.novak@northwind.example"},
+      "reporter": {"name": "Bob Martinez", "email": "bob.martinez@northwind.example"},
+      "labels": ["governance", "gdpr"]
+    },
+    {
+      "key": "ORI-203",
+      "title": "Fix duplicate customer records in warehouse",
+      "description": "About 3% of customer records are duplicated because of inconsistent e-mail casing. Deduplicate and add a unique index.",
+      "status": "In Progress",
+      "priority": "Medium",
+      "type": "Bug",
+      "project": "ORI",
+      "assignee": {"name": "Bob Martinez", "email": "bob.martinez@northwind.example"},
+      "reporter": {"name": "David Kim", "email": "david.kim@northwind.example"},
+      "blocks": ["APP-104"],
+      "labels": ["data-quality"]
+    },
+    {
+      "key": "VEGA-301",
+      "title": "Offline mode for field technicians",
+      "description": "Technicians must be able to view and complete work orders without connectivity; changes sync when back online.",
+      "status": "To Do",
+      "priority": "Medium",
+      "type": "Story",
+      "project": "VEGA",
+      "assignee": {"name": "Carol Singh", "email": "carol.singh@northwind.example"},
+      "reporter": {"name": "Carol Singh", "email": "carol.singh@northwind.example"},
+      "labels": ["offline"]
+    },
+    {
+      "key": "VEGA-302",
+      "title": "Push notification service",
+      "description": "Send push notifications for new work orders. Blocked until streaming ingestion (ORI-201) delivers events in near real time.",
+      "status": "Blocked",
+      "priority": "High",
+      "type": "Story",
+      "project": "VEGA",
+      "assignee": {"name": "David Kim", "email": "david.kim@northwind.example"},
+      "reporter": {"name": "Carol Singh", "email": "carol.singh@northwind.example"},
+      "blocked_by": ["ORI-201"],
+      "labels": ["notifications"]
+    }
+  ]
+}

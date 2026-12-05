@@ -96,4 +96,31 @@ usually absent from Google), expiry and version are updated in one statement.
 **Google Picker:** the browser obtains its own short-lived `drive.file` token through Google
 Identity Services, used only for the Picker; only picked file ids reach the API.
 
+## 6. Ingestion
+
+```
+POST /api/ingestion/import | POST /api/sources/{id}/sync
+        │  (enqueue: at most one queued/running job per source)
+        ▼
+   sync_jobs ◄── worker: claim_sync_job() → user_session(job.user_id)
+        │
+        ▼  run_job (trace kind "sync")
+   fetch (connector) ─► FetchResult{records, errors, complete_resources}
+        ▼
+   persist (one transaction):
+     upsert entities (content hash → created/updated/unchanged)
+     aliases → resolve people → structural relationships (rebuilt per source)
+     cross-source MENTIONS (rebuilt from text) → mirror delete → GC orphan people
+        ▼
+   index changed entities (Part 08) → job stats, source status, trace
+```
+
+* **Idempotency:** entities are keyed on `(user, source, external_id)`; unchanged content is
+  detected by hash, so re-syncs only touch what changed.
+* **Safe deletions:** an entity is deleted only if its resource was fetched completely in this
+  run, or the resource was de-selected. A resource that failed to fetch keeps its data.
+* **Partial success:** per-item errors are recorded (`stats.item_errors`, max 50) without
+  failing the job; connector-level errors fail the job with a readable message.
+* **Crash recovery:** jobs heartbeat; housekeeping re-queues stale jobs (≤ 3 attempts).
+
 *Sections on, ingestion, retrieval and AI are added as those parts land.*

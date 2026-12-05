@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
-from app.api import auth, health, integrations, telemetry
+from app.api import auth, health, integrations, sources, telemetry
 from app.config import Settings, get_settings
 from app.crypto import TokenCipher
 from app.db import get_engine
@@ -57,6 +57,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth.router)
     app.include_router(telemetry.router)
     app.include_router(integrations.router)
+    app.include_router(sources.router)
     return app
 
 

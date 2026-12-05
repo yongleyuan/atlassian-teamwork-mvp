@@ -11,6 +11,7 @@ product does what the **specification** (docs/spec, report §4, §6, §10.8) pro
 | 03 Accounts, sessions & CSRF | [part-03-auth.md](part-03-auth.md) | §10.3, §10.7 |
 | 04 Observability & telemetry | [part-04-observability.md](part-04-observability.md) | §10.7 + telemetry requirement |
 | 05 OAuth connections | [part-05-oauth.md](part-05-oauth.md) | §10.4, §10.8 |
+| 06 Ingestion & local import | [part-06-ingestion.md](part-06-ingestion.md) | §4.2, §5.2–5.3, §6.2–6.3 |
 
 ## How to run a UAT session
 

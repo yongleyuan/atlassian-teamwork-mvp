@@ -45,6 +45,7 @@ Further sections (database, full stack, OAuth set-up) are added as the correspon
 
 - [Architecture](docs/architecture.md) · [Decision records](docs/decisions.md)
 - [Observability & telemetry](docs/observability.md)
+- [Local import formats](docs/data-formats.md) · [Synthetic sample data](sample_data/README.md)
 - Credentials: [Jira Cloud OAuth](docs/setup/atlassian-oauth.md) · [Google OAuth + Picker](docs/setup/google-oauth.md)
 - [Git workflow & versioning](docs/git-workflow.md)
 - [UAT](docs/uat/README.md)
