@@ -193,6 +193,29 @@ class SelectedResource(Base):
     )
 
 
+class LocalFile(Base):
+    """Uploaded JSON/CSV/Markdown files backing a ``local`` data source."""
+
+    __tablename__ = "local_files"
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    user_id: Mapped[uuid.UUID] = _owner()
+    data_source_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    content: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
+    uploaded_at: Mapped[datetime] = _created()
+    __table_args__ = (
+        UniqueConstraint("data_source_id", "filename", name="uq_local_file_name"),
+        ForeignKeyConstraint(
+            ["data_source_id", "user_id"],
+            ["data_sources.id", "data_sources.user_id"],
+            ondelete="CASCADE",
+            name="fk_local_file_source_same_user",
+        ),
+    )
+
+
 # --------------------------------------------------------------------------- graph (RLS)
 class Entity(Base):
     __tablename__ = "entities"
@@ -207,6 +230,7 @@ class Entity(Base):
     source_url: Mapped[str] = mapped_column(Text, nullable=False, server_default="")
     attributes: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, server_default="{}")
     content_hash: Mapped[str] = mapped_column(String(64), nullable=False, server_default="")
+    resource_key: Mapped[str] = mapped_column(String(255), nullable=False, server_default="")
     last_sync_job_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     created_at: Mapped[datetime] = _created()
     updated_at: Mapped[datetime] = mapped_column(
@@ -237,6 +261,7 @@ class Entity(Base):
             postgresql_where=text("source_id IS NULL"),
         ),
         Index("ix_entities_user_type", "user_id", "entity_type"),
+        Index("ix_entities_source_resource", "user_id", "source_id", "resource_key"),
         Index(
             "ix_entities_title_trgm",
             "title",
@@ -435,4 +460,5 @@ RLS_TABLES = (
     "chat_messages",
     "traces",
     "trace_spans",
+    "local_files",
 )
