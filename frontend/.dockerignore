@@ -1,0 +1,8 @@
+node_modules/
+.next/
+coverage/
+tests/
+test-results/
+playwright-report/
+.env
+.env.*
