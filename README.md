@@ -44,5 +44,6 @@ Further sections (database, full stack, OAuth set-up) are added as the correspon
 ## Documentation
 
 - [Architecture](docs/architecture.md) · [Decision records](docs/decisions.md)
+- [Observability & telemetry](docs/observability.md)
 - [Git workflow & versioning](docs/git-workflow.md)
 - [UAT](docs/uat/README.md)

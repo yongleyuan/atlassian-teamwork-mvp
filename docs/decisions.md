@@ -77,3 +77,24 @@ Drive owner (with e-mail). Persons are stored as *user-level shared* entities
 provider account id → normalised display name. Name matching can merge two
 different people who share a name; the provenance records which rule fired so
 it is auditable. Orphaned persons are garbage-collected after each sync.
+
+---
+
+## ADR-006 — Built-in tracing with OTel-compatible shape instead of the OTel SDK
+**Status:** Accepted · **Requirement:** step-level telemetry for later review
+
+Reviewers need to open *one specific* past run (an answer, a sync) and see each intermediate
+step. That calls for traces stored durably, scoped to the user who owns the underlying data,
+and queryable from the app itself — not only in an external APM.
+
+**Decision.** A small in-house tracer (`app/telemetry/tracing.py`) with OpenTelemetry
+vocabulary (trace/span ids, parent links, status, attributes, events). Finished traces go to
+a `TraceSink`; the default `DatabaseSink` writes them to RLS-protected tables. Every span
+also feeds a Prometheus histogram, so aggregate dashboards come for free.
+
+**Why not the OTel SDK now?** It adds a collector to deploy and does not, by itself, give
+per-user, in-app trace review with RLS. Because ids and structure match OTel, an
+`OtlpSink` can be added later without touching call sites.
+
+**Privacy.** Attribute sanitisation (secret-like keys redacted, size caps) is enforced in the
+tracer itself, so a careless call site cannot persist a token.

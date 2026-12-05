@@ -1,0 +1,93 @@
+# Observability & telemetry
+
+Goal: every intermediate step of every important operation (sync, search, AI answer,
+OAuth refresh) can be reviewed afterwards — *what ran, in which order, how long it took,
+what it found, and where it failed* — without ever recording secrets or document bodies.
+
+There are three complementary signals:
+
+| Signal | Where | Answers |
+|--------|-------|---------|
+| **Traces & spans** | `traces` / `trace_spans` tables (per user, RLS), API `/api/telemetry/traces`, UI trace viewer | "Why did *this* answer cite these documents?" "Which step of *this* sync failed?" |
+| **Structured logs** | stdout (`LOG_FORMAT=json` for one JSON object per line) | Correlating events across API, worker and DB by `request_id` / `trace_id` |
+| **Metrics** | `GET /metrics` (Prometheus) | Trends: latency percentiles per step, error rates, sync throughput, LLM token usage |
+
+## 1. Traces
+
+A **trace** is one operation (e.g. one chat question). It contains **spans** — timed steps
+arranged as a tree (`parent_span_id`). Ids follow OpenTelemetry conventions
+(32-hex trace id, 16-hex span id), so exporting to an OTel collector later only requires a
+new `TraceSink`.
+
+Each span records: `name`, `started_at`, `duration_ms`, `status` (`ok`/`error`), `error`
+(exception type + message), `attributes` (counts, ids, scores, model names) and `events`
+(timestamped sub-steps, e.g. "fetched page 3").
+
+### Where trace ids surface
+
+- Every API response carries `X-Request-ID`; logs carry both `request_id` and `trace_id`.
+- Chat answers return `trace_id`; sync jobs store `trace_id` (column `sync_jobs.trace_id`).
+- `GET /api/telemetry/traces?kind=chat&status=error&limit=50` lists your recent runs.
+- `GET /api/telemetry/traces/{trace_id}` returns the full span tree with `offset_ms` per span
+  (ready for a waterfall chart).
+
+### Span catalogue
+
+Span names are stable identifiers (they are also Prometheus label values). New parts add rows here.
+
+| Span | Kind | Key attributes |
+|------|------|----------------|
+| *(root)* | any | operation-level attributes |
+
+### Retention
+
+Traces older than `TELEMETRY_RETENTION_DAYS` (default 14) are deleted by the worker's
+housekeeping loop. Deleting a user deletes their traces (FK cascade).
+
+## 2. Structured logs
+
+- `LOG_FORMAT=text` (default, human-readable) or `json` (for log shippers).
+- Every line carries `request_id` and `trace_id`. Span completions are logged as
+  `{"type":"span", "name":…, "duration_ms":…, "attributes":…}`; HTTP requests as
+  `{"type":"access", "method":…, "route":"/api/entities/{entity_id}", "status":…}`.
+- The access log records the **route template**, never the raw URL or query string
+  (OAuth callbacks carry `code`/`state` in the query).
+- Every message passes the redaction filter (tokens, codes, secrets, bearer headers).
+
+## 3. Metrics
+
+| Metric | Type | Labels |
+|--------|------|--------|
+| `http_requests_total` | counter | method, route, status |
+| `http_request_duration_seconds` | histogram | method, route |
+| `span_duration_seconds` | histogram | name, status — **every span feeds this** |
+| `oauth_token_refresh_total` | counter | provider, outcome |
+| `sync_jobs_total` | counter | source_type, status |
+| `sync_items_total` | counter | source_type, outcome |
+| `llm_tokens_total` | counter | provider, kind |
+| `retrieval_candidates` | histogram | channel |
+
+Labels are low-cardinality by design: no user ids, e-mails, queries or URLs.
+
+Access control: if `METRICS_TOKEN` is set, scrapers must send `Authorization: Bearer <token>`.
+In production without a token the endpoint returns 404.
+
+Example PromQL:
+
+```promql
+histogram_quantile(0.95, sum by (le, name) (rate(span_duration_seconds_bucket[5m])))
+sum by (name) (rate(span_duration_seconds_count{status="error"}[15m]))
+```
+
+## 4. Privacy rules for instrumentation
+
+When adding a span:
+
+1. Record **counts, ids, scores, sizes, model names, durations** — not document text,
+   e-mails or tokens. Attribute keys containing `token`, `secret`, `password`,
+   `authorization`, `cookie`, `api_key` are automatically replaced by `[REDACTED]`
+   (allow-listed: `prompt_tokens`, `completion_tokens`, `total_tokens`, `tokens`, `token_version`).
+2. Strings are truncated to 500 characters and lists to 50 items automatically.
+3. The user's own question may be stored in their own (RLS-protected) trace; it is never
+   written to stdout logs.
+4. Keep span names static (`retrieval.vector`, not `retrieval.vector.<query>`).
