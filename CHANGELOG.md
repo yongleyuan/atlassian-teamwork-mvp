@@ -4,6 +4,19 @@ All notable changes are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer
 (`0.x` = pre-release MVP, one minor version per implementation part).
 
+## [0.8.0] — Part 08: Indexing, hybrid search & graph
+### Added
+- Embedding providers: offline deterministic `hash-v1-<dim>` and OpenAI-compatible `/embeddings`.
+- Chunker with graph-aware headers and paragraph-aware splitting; indexer re-embeds changed
+  entities, their neighbours and anything missing for the active model.
+- Hybrid search (full-text, vector, issue-key pinning, RRF), CJK trigram fallback, filters,
+  snippets; each channel traced.
+- APIs: `GET /api/search`, `/api/graph`, `/api/entities`, `/api/entities/{id}`, `/api/stats/overview`.
+- Retrieval evaluation (20 labelled questions, Recall@5 = 0.975) as a CI quality gate and CLI
+  (`python -m app.evaluation.run_eval --email …`).
+### Changed
+- Entity content hash now includes people and links, so edge changes trigger re-indexing.
+
 ## [0.7.0] — Part 07: Jira Cloud & Google Drive connectors
 ### Added
 - Jira Cloud connector: project listing, project details, `search/jql` token pagination,

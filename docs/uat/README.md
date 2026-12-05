@@ -13,6 +13,7 @@ product does what the **specification** (docs/spec, report §4, §6, §10.8) pro
 | 05 OAuth connections | [part-05-oauth.md](part-05-oauth.md) | §10.4, §10.8 |
 | 06 Ingestion & local import | [part-06-ingestion.md](part-06-ingestion.md) | §4.2, §5.2–5.3, §6.2–6.3 |
 | 07 Jira & Drive connectors | [part-07-connectors.md](part-07-connectors.md) | §4.2, §4.4, §10.3, §10.8 |
+| 08 Indexing, search & graph | [part-08-retrieval.md](part-08-retrieval.md) | §5.5, §5.6, §6.2, TC-03/04/06 |
 
 ## How to run a UAT session
 

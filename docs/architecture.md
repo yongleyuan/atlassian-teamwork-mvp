@@ -138,4 +138,27 @@ POST /api/ingestion/import | POST /api/sources/{id}/sync
 Shared HTTP behaviour (`connectors/http.py`): retries on 429/5xx with `Retry-After`, 404/403
 become per-item errors, 401 fails the job, bodies never leak into errors. Every call is a span.
 
+## 8. Indexing & retrieval
+
+**Chunks.** Every entity (people included) becomes ≥ 1 chunk: a header built from attributes
+and graph neighbours (`[WorkItem] … | Status | Assignee | Blocked by | Part of …`) followed by
+≈ 2,400-character, paragraph-aware slices of its content (300-character overlap). Headers put
+graph facts next to text, so lexical and vector search can answer "who/what blocks" questions.
+Re-indexed per sync: changed entities, their neighbours, and anything lacking chunks for the
+active model. Edge changes alter the content hash, so re-assignments re-index.
+
+**Hybrid search** (`search/hybrid.py`):
+
+| Channel | How | Notes |
+|---------|-----|-------|
+| keyword | `ts_rank_cd` over `tsvector('simple')`, OR of stop-word-free terms + AND bonus | trigram/ILIKE fallback for CJK |
+| vector | cosine distance, `embedding_model = active model` | hash embeddings offline, OpenAI-compatible optional |
+| key | issue keys in the query via aliases | pinned first |
+| fuse | RRF `Σ 1/(60 + rank)` per chunk → best chunk per entity | top-k returned with per-channel ranks |
+
+Access control happens in SQL (`user_id` filter + RLS) before ranking.
+
+**Quality gate:** `app/evaluation/dataset.json` (20 labelled questions) → Recall@5 = 0.975 with
+`hash-v1-512` (target 0.80), enforced by `tests/db/test_retrieval.py::test_recall_at_5_meets_target`.
+
 *Sections on, ingestion, retrieval and AI are added as those parts land.*

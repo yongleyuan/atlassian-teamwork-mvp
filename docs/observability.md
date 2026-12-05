@@ -64,6 +64,16 @@ Span names are stable identifiers (they are also Prometheus label values). New p
 | `drive.get_file` / `drive.list_children` / `drive.export` / `drive.download` | sync, selection | status_code, attempts; events `retry` |
 | `sources.set_resources` (root) | selection | source_type, added, removed, rejected |
 | `selection.verify_jira` / `selection.verify_drive` | selection | requested, accepted, rejected |
+| `index.chunk` | sync | entities, chunks |
+| `index.embed` | sync | chunks, model, dim |
+| `index.write` | sync | chunks |
+| `embedding.request` | sync, search | provider, model, inputs, total_tokens, dim |
+| `search.query` (root) | search | query, limit, results |
+| `search.keyword` | search, chat | k, candidates, cjk |
+| `search.vector` | search, chat | k, model, candidates, best_distance |
+| `search.key_lookup` | search, chat | keys |
+| `search.fuse` | search, chat | rrf_k, entities, returned, top[{entity_id, score, channels}] |
+| `evaluation.retrieval` (root) | evaluation | questions, mean_recall, k, misses |
 
 ### Retention
 
