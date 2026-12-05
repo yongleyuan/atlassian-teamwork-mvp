@@ -22,8 +22,11 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "SIM"]
-ignore = ["S101", "B008"]  # assert in tests; FastAPI Depends() defaults
+ignore = ["S101", "B008", "E501"]  # asserts; FastAPI Depends(); long lines left to the formatter
+
+[tool.ruff.lint.isort]
+known-third-party = ["alembic"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S105", "S106", "S108", "S311"]
-"alembic/**" = ["E501"]
+"alembic/**" = ["S608"]  # DDL needs identifiers interpolated; inputs validated

@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     database_admin_url: str = "postgresql+psycopg://teamwork_admin:admin@localhost:5432/teamwork"
 
     # --- secrets ---
-    session_secret: str = "dev-only-session-secret-not-for-production"
+    session_secret: str = "dev-only-session-secret-not-for-production"  # noqa: S105 - rejected in prod
     token_encryption_key: str = ""
 
     # --- sessions ---
