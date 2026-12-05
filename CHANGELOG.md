@@ -4,6 +4,20 @@ All notable changes are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer
 (`0.x` = pre-release MVP, one minor version per implementation part).
 
+## [0.4.0] — Part 04: Observability & telemetry
+### Added
+- Tracing layer (`app/telemetry/tracing.py`): OTel-style traces and nested spans with
+  timing, status, errors, sanitised attributes and events; pluggable sinks.
+- Per-user persisted traces (`traces`, `trace_spans`; migration `0002`, RLS) and review API
+  `GET /api/telemetry/traces[/{id}]` returning a waterfall-ready span tree.
+- `sync_jobs.trace_id` to link each sync run to its trace.
+- Structured logging: `LOG_FORMAT=json`, `request_id`/`trace_id` on every line.
+- `RequestContextMiddleware`: `X-Request-ID` propagation, access log by route template
+  (no query strings), HTTP metrics.
+- Prometheus `/metrics` (token-protected; disabled in production without a token) with HTTP,
+  span, OAuth refresh, sync, LLM-token and retrieval metrics.
+- `docs/observability.md`, ADR-006, Part 04 UAT.
+
 ## [0.3.0] — Part 03: Accounts, sessions & CSRF
 ### Added
 - Register / verify-email / login / logout / me endpoints (`/api/auth/*`).

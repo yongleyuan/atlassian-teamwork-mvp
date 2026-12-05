@@ -25,6 +25,8 @@ dependencies:
       - cryptography==44.*
       # --- integrations / parsing ---
       - httpx==0.28.*
+      # --- observability ---
+      - prometheus-client==0.21.*
       - pypdf==5.*
       - python-docx==1.1.*
       # --- dev / test ---

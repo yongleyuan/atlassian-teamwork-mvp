@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     # --- runtime ---
     app_env: Literal["development", "test", "production"] = "development"
     log_level: str = "INFO"
+    log_format: Literal["text", "json"] = "text"
     app_base_url: str = "http://localhost:8000"
     frontend_origin: str = "http://localhost:3000"
 
@@ -77,6 +78,11 @@ class Settings(BaseSettings):
     retrieval_vector_k: int = 10
     retrieval_final_k: int = 8
     rrf_k: int = 60
+
+    # --- telemetry ---
+    telemetry_persist: bool = True  # store traces/spans per user for later review
+    telemetry_retention_days: int = Field(default=14, ge=1, le=365)
+    metrics_token: str = ""  # if set, /metrics requires "Authorization: Bearer <token>"
 
     # --- uploads ---
     max_upload_bytes: int = 10 * 1024 * 1024

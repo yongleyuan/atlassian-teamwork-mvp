@@ -23,6 +23,7 @@ from sqlalchemy import (
     CheckConstraint,
     Computed,
     DateTime,
+    Float,
     ForeignKey,
     ForeignKeyConstraint,
     Index,
@@ -343,6 +344,7 @@ class SyncJob(Base):
     worker_id: Mapped[str] = mapped_column(String(120), nullable=False, server_default="")
     stats: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, server_default="{}")
     error: Mapped[str] = mapped_column(Text, nullable=False, server_default="")
+    trace_id: Mapped[str] = mapped_column(String(32), nullable=False, server_default="")
     created_at: Mapped[datetime] = _created()
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     heartbeat_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -374,6 +376,52 @@ class ChatMessage(Base):
     __table_args__ = (Index("ix_chat_conversation", "user_id", "conversation_id", "created_at"),)
 
 
+# --------------------------------------------------------------------------- telemetry (RLS)
+class TraceRow(Base):
+    __tablename__ = "traces"
+    trace_id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    user_id: Mapped[uuid.UUID] = _owner()
+    kind: Mapped[str] = mapped_column(String(30), nullable=False)  # chat | search | sync | oauth | ...
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    status: Mapped[str] = mapped_column(String(10), nullable=False)
+    error: Mapped[str] = mapped_column(Text, nullable=False, server_default="")
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    duration_ms: Mapped[float] = mapped_column(Float, nullable=False)
+    span_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")
+    attributes: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, server_default="{}")
+    __table_args__ = (
+        UniqueConstraint("trace_id", "user_id", name="uq_trace_id_user"),
+        Index("ix_traces_user_started", "user_id", "started_at"),
+        Index("ix_traces_user_kind", "user_id", "kind", "started_at"),
+    )
+
+
+class TraceSpanRow(Base):
+    __tablename__ = "trace_spans"
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    trace_id: Mapped[str] = mapped_column(String(32), nullable=False)
+    user_id: Mapped[uuid.UUID] = _owner()
+    span_id: Mapped[str] = mapped_column(String(16), nullable=False)
+    parent_span_id: Mapped[str | None] = mapped_column(String(16))
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    status: Mapped[str] = mapped_column(String(10), nullable=False)
+    error: Mapped[str] = mapped_column(Text, nullable=False, server_default="")
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    duration_ms: Mapped[float] = mapped_column(Float, nullable=False)
+    attributes: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, server_default="{}")
+    events: Mapped[list[Any]] = mapped_column(JSONB, nullable=False, server_default="[]")
+    __table_args__ = (
+        UniqueConstraint("trace_id", "span_id", name="uq_span_per_trace"),
+        ForeignKeyConstraint(
+            ["trace_id", "user_id"],
+            ["traces.trace_id", "traces.user_id"],
+            ondelete="CASCADE",
+            name="fk_span_trace_same_user",
+        ),
+        Index("ix_spans_trace", "trace_id", "started_at"),
+    )
+
+
 RLS_TABLES = (
     "oauth_states",
     "oauth_connections",
@@ -385,4 +433,6 @@ RLS_TABLES = (
     "document_chunks",
     "sync_jobs",
     "chat_messages",
+    "traces",
+    "trace_spans",
 )
