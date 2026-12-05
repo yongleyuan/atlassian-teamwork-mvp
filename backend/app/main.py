@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
-from app.api import auth, explore, health, integrations, resources, sources, telemetry
+from app.api import auth, chat, explore, health, integrations, resources, sources, telemetry
 from app.config import Settings, get_settings
 from app.connectors import register_all
 from app.crypto import TokenCipher
@@ -62,6 +62,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(sources.router)
     app.include_router(resources.router)
     app.include_router(explore.router)
+    app.include_router(chat.router)
     return app
 
 

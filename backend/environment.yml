@@ -25,6 +25,8 @@ dependencies:
       - cryptography==44.*
       # --- integrations / parsing ---
       - httpx==0.28.*
+      # --- AI providers (optional at runtime; LLM_PROVIDER=anthropic) ---
+      - anthropic==2.*
       # --- observability ---
       - prometheus-client==0.21.*
       - pypdf==5.*

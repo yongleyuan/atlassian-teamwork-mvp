@@ -74,6 +74,13 @@ Span names are stable identifiers (they are also Prometheus label values). New p
 | `search.key_lookup` | search, chat | keys |
 | `search.fuse` | search, chat | rrf_k, entities, returned, top[{entity_id, score, channels}] |
 | `evaluation.retrieval` (root) | evaluation | questions, mean_recall, k, misses |
+| `chat.answer` (root) | chat | question, conversation_id, provider, insufficient_evidence, citations |
+| `chat.analyze` | chat | key_entities, named_entities, history_turns |
+| `chat.retrieve` | chat | k, hits, entities |
+| `chat.graph_expand` | chat | added_named, facts, related |
+| `chat.assemble` | chat | evidence[{sid, entity_id, channels}], prompt_chars |
+| `chat.generate` | chat | provider, model, prompt_tokens, completion_tokens, stop_reason, served_by, truncated, refusal_category |
+| `chat.validate_citations` | chat | valid, invalid, insufficient_evidence |
 
 ### Retention
 
