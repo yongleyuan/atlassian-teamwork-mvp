@@ -7,8 +7,10 @@ so a stray ``logger.info(response.text)`` cannot leak credentials.
 
 from __future__ import annotations
 
+import json
 import logging
 import re
+from datetime import UTC, datetime
 
 REDACTED = "[REDACTED]"
 
@@ -48,9 +50,48 @@ class RedactingFilter(logging.Filter):
         return True
 
 
-def configure_logging(level: str = "INFO") -> None:
+class ContextFilter(logging.Filter):
+    """Attach request_id / trace_id (from contextvars) to every record."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        from app.telemetry.tracing import current_request_id, current_trace_id
+
+        record.request_id = current_request_id() or "-"
+        record.trace_id = current_trace_id() or "-"
+        return True
+
+
+class JsonFormatter(logging.Formatter):
+    """One JSON object per line; structured ``telemetry`` extras are merged in."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        entry = {
+            "ts": datetime.fromtimestamp(record.created, UTC).isoformat(timespec="milliseconds"),
+            "level": record.levelname,
+            "logger": record.name,
+            "msg": redact(record.getMessage()),
+            "request_id": getattr(record, "request_id", "-"),
+            "trace_id": getattr(record, "trace_id", "-"),
+        }
+        extra = getattr(record, "telemetry", None)
+        if isinstance(extra, dict):
+            entry.update(extra)
+        if record.exc_info:
+            entry["exc"] = self.formatException(record.exc_info)
+        return redact(json.dumps(entry, default=str, ensure_ascii=False))
+
+
+def configure_logging(level: str = "INFO", fmt: str = "text") -> None:
     handler = logging.StreamHandler()
-    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
+    if fmt == "json":
+        handler.setFormatter(JsonFormatter())
+    else:
+        handler.setFormatter(
+            logging.Formatter(
+                "%(asctime)s %(levelname)s %(name)s [req=%(request_id)s trace=%(trace_id)s]: %(message)s"
+            )
+        )
+    handler.addFilter(ContextFilter())
     handler.addFilter(RedactingFilter())
     handler._teamwork_handler = True  # type: ignore[attr-defined]
     root = logging.getLogger()
