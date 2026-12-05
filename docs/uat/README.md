@@ -7,6 +7,7 @@ product does what the **specification** (docs/spec, report §4, §6, §10.8) pro
 | Part | Checklist | Spec sections |
 |------|-----------|---------------|
 | 01 Foundation | [part-01-foundation.md](part-01-foundation.md) | §10.5, §10.7 |
+| 02 Database & isolation | [part-02-database.md](part-02-database.md) | §5.3, §10.3, §10.6 |
 
 ## How to run a UAT session
 

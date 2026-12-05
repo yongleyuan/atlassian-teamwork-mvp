@@ -4,6 +4,19 @@ All notable changes are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer
 (`0.x` = pre-release MVP, one minor version per implementation part).
 
+## [0.2.0] — Part 02: Database & isolation
+### Added
+- SQLAlchemy models + hand-written Alembic migration `0001` for auth, integrations,
+  graph (entities, aliases, relationships), chunks (pgvector + generated tsvector), jobs, chat.
+- Row-Level Security on all 10 user-data tables keyed on `app.current_user_id`;
+  `user_session()` re-applies the context on every transaction.
+- Composite `(id, user_id)` foreign keys so no edge/chunk/alias can cross users.
+- Least-privilege `teamwork_app` role (`db/init/01-app-role.sh`), `SECURITY DEFINER`
+  job-claim / stale-requeue functions for the worker.
+- `/health/ready` (DB check, no details leaked).
+- DB integration test-suite (schema drift, RLS, cross-user FKs, cascades, job claiming).
+- `docs/architecture.md`, `docs/decisions.md` (ADR-001…005), Part 02 UAT.
+
 ## [0.1.0] — Part 01: Foundation
 ### Added
 - Repository layout, `.gitignore` covering secrets/dumps/logs, documented `.env.example`.
