@@ -7,8 +7,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
-from app.api import auth, health, integrations, sources, telemetry
+from app.api import auth, health, integrations, resources, sources, telemetry
 from app.config import Settings, get_settings
+from app.connectors import register_all
 from app.crypto import TokenCipher
 from app.db import get_engine
 from app.logging_setup import configure_logging
@@ -38,6 +39,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.http_client = httpx.Client(
         follow_redirects=False, headers={"User-Agent": "teamwork-graph-lite"}
     )
+    register_all()  # connectors (lets tests/admin run jobs in-process too)
     set_sink(DatabaseSink(app.state.engine) if settings.telemetry_persist else NullSink())
 
     # Order: last added runs first.
@@ -58,6 +60,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(telemetry.router)
     app.include_router(integrations.router)
     app.include_router(sources.router)
+    app.include_router(resources.router)
     return app
 
 
