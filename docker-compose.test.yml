@@ -1,0 +1,18 @@
+# Throwaway PostgreSQL + pgvector for the backend DB test-suite.
+#   make test-db-up   /   make test-db-down
+# Data lives in tmpfs, so it is wiped on every restart.
+services:
+  testdb:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "127.0.0.1:55432:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
