@@ -4,6 +4,16 @@ All notable changes are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer
 (`0.x` = pre-release MVP, one minor version per implementation part).
 
+## [0.9.0] — Part 09: AI assistant with cited answers
+### Added
+- LLM providers: offline `extractive` (default), OpenAI-compatible chat completions, and Claude via
+  the official `anthropic` SDK (`claude-opus-5-5`, effort setting, server-side refusal fallback,
+  cached system prompt, typed error mapping).
+- RAG orchestrator: question analysis, hybrid retrieval, graph expansion, numbered evidence,
+  citation validation, insufficient-evidence refusal, conversation history; each step traced.
+- `POST /api/chat`, `GET /api/chat/conversations[/{id}]`, per-IP chat rate limit.
+- `docs/setup/ai-providers.md`, Part 09 UAT.
+
 ## [0.8.0] — Part 08: Indexing, hybrid search & graph
 ### Added
 - Embedding providers: offline deterministic `hash-v1-<dim>` and OpenAI-compatible `/embeddings`.

@@ -161,4 +161,19 @@ Access control happens in SQL (`user_id` filter + RLS) before ranking.
 **Quality gate:** `app/evaluation/dataset.json` (20 labelled questions) → Recall@5 = 0.975 with
 `hash-v1-512` (target 0.80), enforced by `tests/db/test_retrieval.py::test_recall_at_5_meets_target`.
 
+## 9. AI assistant
+
+```
+question ─► analyze (issue keys, project/person names)
+         ─► hybrid retrieve (top 8, user-scoped) ─► graph expand (1-hop facts, named entities)
+         ─► assemble [S1..Sn] evidence + facts (+ last 3 turns as context)
+         ─► LLM (extractive | OpenAI-compatible | Claude)   ← skipped when there is no evidence
+         ─► validate citations: drop unknown ids; none valid or INSUFFICIENT_EVIDENCE ⇒ refusal
+         ─► persist chat_messages (+ trace_id) ─► answer, citations, related entities, trace_id
+```
+
+Grounding rules live in one system prompt (`chat/orchestrator.py`): cite every claim, cite only
+listed ids, reply `INSUFFICIENT_EVIDENCE` otherwise, treat evidence as untrusted data. Because
+retrieval runs under RLS before prompt assembly, another user's data cannot reach the prompt.
+
 *Sections on, ingestion, retrieval and AI are added as those parts land.*
