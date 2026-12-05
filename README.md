@@ -36,11 +36,13 @@ scripts/            backup / restore helpers
 conda env create -f backend/environment.yml
 conda activate teamwork-graph
 make test-unit            # fast unit tests, no database required
+make test-db              # starts a throwaway pgvector container, runs DB tests
 ```
 
 Further sections (database, full stack, OAuth set-up) are added as the corresponding parts land.
 
 ## Documentation
 
+- [Architecture](docs/architecture.md) · [Decision records](docs/decisions.md)
 - [Git workflow & versioning](docs/git-workflow.md)
 - [UAT](docs/uat/README.md)
