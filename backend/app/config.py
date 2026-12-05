@@ -16,7 +16,10 @@ PLACEHOLDER_MARKERS = ("change-me", "replace-with", "placeholder")
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    # hide_input_in_errors: validation errors must never echo secret values into logs.
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore", hide_input_in_errors=True
+    )
 
     # --- runtime ---
     app_env: Literal["development", "test", "production"] = "development"
