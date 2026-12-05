@@ -10,14 +10,14 @@ def _client():
 
 
 def test_ready_ok_when_database_answers(monkeypatch):
-    monkeypatch.setattr(health, "check_database", lambda: True)
+    monkeypatch.setattr(health, "check_database", lambda engine: True)
     resp = _client().get("/health/ready")
     assert resp.status_code == 200
     assert resp.json() == {"status": "ok", "checks": {"database": True}}
 
 
 def test_ready_503_without_leaking_details(monkeypatch):
-    monkeypatch.setattr(health, "check_database", lambda: False)
+    monkeypatch.setattr(health, "check_database", lambda engine: False)
     resp = _client().get("/health/ready")
     assert resp.status_code == 503
     body = resp.text
