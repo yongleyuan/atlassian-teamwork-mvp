@@ -8,7 +8,7 @@ from app.config import Settings
 GOOD_PROD = dict(
     app_env="production",
     session_secret="x" * 48,
-    token_encryption_key="k" * 44,
+    token_encryption_key="0IkWY0yDQ6tN6rkwQ1C1n1Pt7Hk4Sg0Ihj8UuAvP9Rk=",
     cookie_secure=True,
     app_base_url="https://app.example.com",
     atlassian_redirect_uri="https://app.example.com/api/integrations/jira/callback",
