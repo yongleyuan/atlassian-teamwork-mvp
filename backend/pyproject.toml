@@ -1,0 +1,29 @@
+[project]
+name = "teamwork-graph-lite"
+version = "0.1.0"
+description = "Teamwork Graph Lite backend: unified work graph, hybrid search, cited AI answers"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "db: tests that need the PostgreSQL test database (docker compose -f docker-compose.test.yml up -d)",
+]
+filterwarnings = ["ignore::DeprecationWarning:passlib.*"]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/worker/__main__.py"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+ignore = ["S101", "B008"]  # assert in tests; FastAPI Depends() defaults
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S108", "S311"]
+"alembic/**" = ["E501"]

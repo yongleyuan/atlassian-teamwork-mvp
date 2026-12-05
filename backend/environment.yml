@@ -1,0 +1,34 @@
+# Conda environment for the Teamwork Graph Lite backend + worker.
+# Create:  conda env create -f backend/environment.yml
+# Update:  conda env update -f backend/environment.yml --prune
+name: teamwork-graph
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      # --- web / API ---
+      - fastapi==0.115.*
+      - uvicorn[standard]==0.32.*
+      - pydantic==2.*
+      - pydantic-settings==2.*
+      - email-validator==2.*
+      - python-multipart==0.0.*
+      # --- database ---
+      - sqlalchemy==2.0.*
+      - psycopg[binary]==3.2.*
+      - alembic==1.14.*
+      - pgvector==0.3.*
+      # --- security ---
+      - argon2-cffi==23.*
+      - cryptography==44.*
+      # --- integrations / parsing ---
+      - httpx==0.28.*
+      - pypdf==5.*
+      - python-docx==1.1.*
+      # --- dev / test ---
+      - pytest==8.*
+      - pytest-cov==6.*
+      - respx==0.22.*
+      - ruff==0.8.*

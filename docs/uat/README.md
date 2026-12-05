@@ -1,0 +1,23 @@
+# User Acceptance Testing (UAT)
+
+Each implementation part ships with a UAT checklist written from the user's point of view.
+Unit and integration tests prove the code does what the developer intended; UAT proves the
+product does what the **specification** (docs/spec, report §4, §6, §10.8) promised.
+
+| Part | Checklist | Spec sections |
+|------|-----------|---------------|
+| 01 Foundation | [part-01-foundation.md](part-01-foundation.md) | §10.5, §10.7 |
+
+## How to run a UAT session
+
+1. Start from a clean checkout of the tagged release you are accepting (e.g. `git checkout v0.1.0`).
+2. Follow the *Setup* block of the checklist.
+3. For every criterion record **Pass / Fail / Blocked**, the tester, date and a note.
+   Copy the result table into `docs/uat/results/<date>-<part>.md` (or your tracker).
+4. A part is accepted when every **Must** criterion passes. **Should** criteria may be waived
+   with a written reason.
+
+## Criterion format
+
+Each criterion uses *Given / When / Then* and has a stable ID (`UAT-<part>-<nn>`) so results
+and bug reports can reference it.
