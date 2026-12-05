@@ -38,6 +38,14 @@ Span names are stable identifiers (they are also Prometheus label values). New p
 | Span | Kind | Key attributes |
 |------|------|----------------|
 | *(root)* | any | operation-level attributes |
+| `oauth.callback` (root) | oauth | provider, outcome, connection_id |
+| `oauth.state.validate` | oauth | provider |
+| `oauth.code.exchange` | oauth | provider, has_refresh_token, scope |
+| `oauth.identity.fetch` | oauth | provider, sites |
+| `oauth.sources.ensure` | oauth | provider, sources |
+| `oauth.token.get` | (inside sync/search) | provider, outcome = cached / reused_concurrent_refresh / refreshed / reauth_required / error, token_version |
+| `oauth.token.refresh` | (child of token.get) | provider, token_version, rotated |
+| `oauth.revoke` | — | provider, revoked_at_provider |
 
 ### Retention
 

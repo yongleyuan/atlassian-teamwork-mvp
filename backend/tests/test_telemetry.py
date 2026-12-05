@@ -206,7 +206,7 @@ def test_metrics_disabled_in_production_without_token():
     c = _client(
         app_env="production",
         session_secret="x" * 48,
-        token_encryption_key="k" * 44,
+        token_encryption_key="0IkWY0yDQ6tN6rkwQ1C1n1Pt7Hk4Sg0Ihj8UuAvP9Rk=",
         cookie_secure=True,
         app_base_url="https://a.example.com",
         atlassian_redirect_uri="https://a.example.com/cb",

@@ -4,6 +4,20 @@ All notable changes are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer
 (`0.x` = pre-release MVP, one minor version per implementation part).
 
+## [0.5.0] — Part 05: OAuth connections
+### Added
+- Provider definitions for Atlassian 3LO (read scopes + offline_access) and Google
+  (`drive.file`, offline), token exchange/refresh with `invalid_grant` classification.
+- Fernet token encryption with key rotation, ciphertext bound to connection + kind;
+  development key derivation when `TOKEN_ENCRYPTION_KEY` is empty.
+- One-time OAuth `state` bound to user, session and provider (10-minute TTL).
+- Callback creates/updates the connection and data sources (one per Jira site, one Drive).
+- Concurrency-safe refresh: row lock + `token_version` CAS; rotated refresh tokens
+  persisted; `reauth_required` without retry loops.
+- `GET /api/integrations`, `POST /{provider}/authorize`, `GET /{provider}/callback`,
+  `DELETE /connections/{id}` (revokes at Google, cascades data), `GET /google/picker-config`.
+- OAuth spans/metrics; setup guides for Atlassian and Google; Part 05 UAT.
+
 ## [0.4.0] — Part 04: Observability & telemetry
 ### Added
 - Tracing layer (`app/telemetry/tracing.py`): OTel-style traces and nested spans with

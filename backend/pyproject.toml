@@ -28,5 +28,5 @@ ignore = ["S101", "B008", "E501"]  # asserts; FastAPI Depends(); long lines left
 known-third-party = ["alembic"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S105", "S106", "S108", "S311"]
+"tests/**" = ["S105", "S106", "S108", "S311", "SIM117"]  # nested with-blocks mirror span trees
 "alembic/**" = ["S608"]  # DDL needs identifiers interpolated; inputs validated
