@@ -1,0 +1,27 @@
+{
+  "description": "Retrieval ground truth over sample_data/northwind (SYNTHETIC). Each question lists the entities a correct answer must cite. Refs match by Jira-style key or exact title.",
+  "k": 5,
+  "target_recall": 0.8,
+  "questions": [
+    {"id": "Q01", "question": "What is blocking the payment gateway integration?", "relevant": [{"key": "APP-101"}, {"key": "APP-102"}]},
+    {"id": "Q02", "question": "Who is assigned to APP-101?", "relevant": [{"key": "APP-101"}]},
+    {"id": "Q03", "question": "Why did we choose PayBridge over CoinPay?", "relevant": [{"title": "API Integration Plan"}]},
+    {"id": "Q04", "question": "How long do we keep raw events?", "relevant": [{"title": "Data Retention Policy (Draft)"}]},
+    {"id": "Q05", "question": "Who leads Project Apollo?", "relevant": [{"key": "APP", "type": "Project"}]},
+    {"id": "Q06", "question": "When is the Apollo launch date?", "relevant": [{"title": "Apollo Weekly Sync — 2026-11-20"}, {"key": "APP", "type": "Project"}]},
+    {"id": "Q07", "question": "What did the team decide about load testing?", "relevant": [{"title": "Apollo Weekly Sync — 2026-11-20"}, {"key": "APP-104"}]},
+    {"id": "Q08", "question": "Which work items are blocked?", "relevant": [{"key": "APP-102"}, {"key": "VEGA-302"}]},
+    {"id": "Q09", "question": "How will the Vega app work offline?", "relevant": [{"title": "Vega ADR: Offline Sync Architecture"}, {"key": "VEGA-301"}]},
+    {"id": "Q10", "question": "What is the goal of the checkout redesign?", "relevant": [{"title": "Checkout Redesign Spec"}]},
+    {"id": "Q11", "question": "Who is fixing the duplicate customer records?", "relevant": [{"key": "ORI-203"}]},
+    {"id": "Q12", "question": "What is Emma Novak working on?", "relevant": [{"title": "Emma Novak", "type": "Person"}]},
+    {"id": "Q13", "question": "What is the status of the streaming ingestion migration?", "relevant": [{"key": "ORI-201"}]},
+    {"id": "Q14", "question": "Which work is assigned to David Kim?", "relevant": [{"title": "David Kim", "type": "Person"}]},
+    {"id": "Q15", "question": "What depends on streaming ingestion?", "relevant": [{"key": "VEGA-302"}, {"key": "ORI-201"}]},
+    {"id": "Q16", "question": "Has Legal approved the vendor data processing agreement?", "relevant": [{"key": "APP-102"}]},
+    {"id": "Q17", "question": "WCAG accessibility audit", "relevant": [{"key": "APP-105"}]},
+    {"id": "Q18", "question": "push notifications for new work orders", "relevant": [{"key": "VEGA-302"}]},
+    {"id": "Q19", "question": "How many concurrent users should the load test simulate?", "relevant": [{"key": "APP-104"}]},
+    {"id": "Q20", "question": "GDPR storage limitation for analytics data", "relevant": [{"title": "Data Retention Policy (Draft)"}]}
+  ]
+}

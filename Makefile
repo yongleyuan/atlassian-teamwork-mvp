@@ -30,8 +30,8 @@ lint: ## Ruff lint
 fmt: ## Ruff autoformat
 	cd backend && ruff format . && ruff check --fix .
 
-eval: test-db-up ## Retrieval quality evaluation (Recall@5 on the labelled synthetic set)
-	cd backend && TEST_DATABASE_SUPERUSER_URL=$(TEST_DB_URL) python -m app.evaluation.run_eval
+eval: test-db-up ## Retrieval quality gate: Recall@5 on the labelled synthetic set (prints per-question report)
+	cd backend && TEST_DATABASE_SUPERUSER_URL=$(TEST_DB_URL) python -m pytest -q -s tests/db/test_retrieval.py -k recall
 
 frontend-test: ## Frontend unit tests
 	cd frontend && npm test

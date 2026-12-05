@@ -86,8 +86,13 @@ def register_fetcher(source_type: str, fetcher: Fetcher) -> None:
 
 
 def index_changed(ctx: SyncContext, db, entity_ids: list[uuid.UUID]) -> dict:  # noqa: ANN001
-    """Indexing hook (chunking + embeddings). Implemented by ``app.index`` (Part 08)."""
-    return {"indexed_entities": 0}
+    """Chunk + embed changed entities, their neighbours and anything not yet indexed."""
+    from app.ai.embeddings import get_embedder
+    from app.index.indexer import entities_to_index, index_entities
+
+    embedder = get_embedder(ctx.settings)
+    targets = entities_to_index(db, entity_ids, embedder.model_id)
+    return index_entities(db, ctx.user_id, targets, embedder, ctx.settings)
 
 
 def _finish(ctx: SyncContext, status: str, stats: dict, error: str = "") -> None:
