@@ -176,4 +176,20 @@ Grounding rules live in one system prompt (`chat/orchestrator.py`): cite every c
 listed ids, reply `INSUFFICIENT_EVIDENCE` otherwise, treat evidence as untrusted data. Because
 retrieval runs under RLS before prompt assembly, another user's data cannot reach the prompt.
 
+## 10. Frontend
+
+| Page | Route | Backend APIs |
+|------|-------|--------------|
+| Dashboard | `/` | `/api/stats/overview` |
+| Search | `/search` | `/api/search` |
+| Assistant | `/assistant` | `/api/chat` |
+| Graph explorer | `/graph?entity=` | `/api/graph`, `/api/entities` |
+| Sources | `/sources` | `/api/integrations*`, `/api/sources*`, `/api/ingestion/import` |
+| Entity detail | `/entities/[id]` | `/api/entities/{id}` |
+| Telemetry | `/traces`, `/traces/[id]` | `/api/telemetry/traces*` |
+
+The browser only talks to the Next.js origin; `/api/*` is rewritten to FastAPI, so cookies are
+first-party and CORS is not needed in normal operation. All pages are client components behind
+`AppShell`, which resolves `/api/auth/me` and redirects to `/login` on 401.
+
 *Sections on, ingestion, retrieval and AI are added as those parts land.*

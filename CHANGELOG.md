@@ -4,6 +4,18 @@ All notable changes are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer
 (`0.x` = pre-release MVP, one minor version per implementation part).
 
+## [0.10.0] — Part 10: Web application
+### Added
+- Next.js 15 + React 19 + TypeScript frontend (`frontend/`): sign-in/up/verify, dashboard,
+  sources & connections (OAuth connect/reconnect/disconnect, Jira project picker, Google Picker,
+  local import with synthetic flag, live job status), unified search, AI assistant with citation
+  chips and cards, React Flow graph explorer, entity detail, telemetry list and waterfall viewer.
+- Same-origin `/api` proxy (session cookie stays first-party), CSRF header from `tg_csrf`,
+  security headers + CSP, standalone build output.
+- Vitest unit tests (API client, formatting, span tree, graph layout, citation rendering).
+### Fixed
+- Extractive answers no longer attribute graph facts to the last evidence block.
+
 ## [0.9.0] — Part 09: AI assistant with cited answers
 ### Added
 - LLM providers: offline `extractive` (default), OpenAI-compatible chat completions, and Claude via
