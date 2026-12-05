@@ -1,0 +1,49 @@
+# --- secrets & local config (spec §10.5) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+*.secret
+
+# --- database dumps / local volumes / backups ---
+*.dump
+*.sql.gz
+backups/
+pgdata/
+volumes/
+
+# --- logs & uploads ---
+*.log
+logs/
+uploads/
+
+# --- python ---
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# --- node / next.js ---
+node_modules/
+.next/
+out/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
+*.tsbuildinfo
+next-env.d.ts
+
+# --- OS / editors ---
+.DS_Store
+.idea/
+.vscode/
+*.swp
