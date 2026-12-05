@@ -76,8 +76,9 @@ def test_extractive_uses_header_facts():
 
 
 def test_extractive_never_attributes_graph_facts_to_last_block():
-    prompt = build_prompt("Which project is blocked by Legal?", EVIDENCE[:1],
-                          ["Legal review BLOCKS Project Zeta (Project)"], [])
+    prompt = build_prompt(
+        "Which project is blocked by Legal?", EVIDENCE[:1], ["Legal review BLOCKS Project Zeta (Project)"], []
+    )
     r = ExtractiveLLM().generate(SYSTEM_PROMPT, prompt)
     assert "Zeta" not in r.text
 
