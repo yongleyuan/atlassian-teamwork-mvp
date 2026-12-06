@@ -120,5 +120,5 @@ docs/
 - [Deployment & operations](docs/deployment.md)
 - [Local import formats](docs/data-formats.md) · [Synthetic sample data](sample_data/README.md)
 - Credentials: [Jira Cloud OAuth](docs/setup/atlassian-oauth.md) · [Google OAuth + Picker](docs/setup/google-oauth.md) · [AI providers](docs/setup/ai-providers.md)
-- [UAT checklists](docs/uat/README.md) · [Demo script](docs/uat/demo-script.md)
+- [UAT checklists](docs/uat/README.md) · [Demo script](docs/uat/demo-script.md) · [Real-data demo cases](docs/uat/real-data-demo.md)
 - [Git workflow](docs/git-workflow.md) · [Changelog](CHANGELOG.md)

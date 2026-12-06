@@ -19,6 +19,7 @@ product does what the **specification** (docs/spec, report §4, §6, §10.8) pro
 | 11 Deployment & backups | [part-11-deployment.md](part-11-deployment.md) | §5.8, §10.1–10.2, §10.5–10.6, §10.8 |
 
 End-to-end walkthrough for stakeholders: [demo-script.md](demo-script.md).
+Demo cases with your own Jira Cloud site and Google Drive, including seed content: [real-data-demo.md](real-data-demo.md).
 
 ## How to run a UAT session
 
