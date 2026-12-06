@@ -1,0 +1,7 @@
+Summary,Issue Type,Priority,Description
+Offline mode,Epic,Medium,Let users keep working without a network connection.
+Design local sync database schema,Task,Medium,Schema for the local SQLite cache: one table per entity plus a change log.
+Implement background sync service,Task,Medium,Sync changes from the local SQLite cache to the server every 15 minutes. Conflict resolution follows the Orion Offline Mode Design document.
+Obtain push notification certificate from Apple,Task,High,Waiting on the security team to approve the new Apple developer account. Without the certificate the sync service cannot wake the app in the background.
+App crashes when switching to airplane mode,Bug,Highest,The app crashes when the network drops during a sync. Reproducible on iOS 18.
+Write release notes for version 2.0,Task,Medium,Summarise offline mode and the crash fixes for the 2.0 release.
