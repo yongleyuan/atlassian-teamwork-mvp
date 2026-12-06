@@ -37,6 +37,28 @@ Then try **Search** (`APP-101`, `API integration`), **Assistant**
 AI is optional. By default answers are produced offline (an *extractive* mode that quotes cited
 evidence). To use Claude or any OpenAI-compatible model, see [AI providers](docs/setup/ai-providers.md).
 
+## Connecting real data (credentials checklist)
+
+The app runs without any provider keys. To connect your own Jira Cloud site and Google Drive, create
+OAuth apps and put the values in `.env`. Don't change the generated secrets that are already there.
+The step-by-step guides with console screens are linked in each row.
+
+| Provider | Register in the provider console | Set in `.env` |
+|----------|----------------------------------|---------------|
+| **Jira Cloud** ([guide](docs/setup/atlassian-oauth.md)) | [developer.atlassian.com/console/myapps](https://developer.atlassian.com/console/myapps/) → *OAuth 2.0 integration*. Permissions: **Jira API** scopes `read:jira-work` and `read:jira-user`, plus **User identity API**. Callback URL: `http://localhost:8000/api/integrations/jira/callback` | `ATLASSIAN_CLIENT_ID`, `ATLASSIAN_CLIENT_SECRET` |
+| **Google Drive** ([guide](docs/setup/google-oauth.md)) | [console.cloud.google.com](https://console.cloud.google.com): enable **Google Drive API** and **Google Picker API**. OAuth consent screen: External, scopes `drive.file`, `openid`, `email`, and add yourself as a test user. OAuth client (Web): JS origin `http://localhost:3000`, redirect URI `http://localhost:8000/api/integrations/google/callback`. API key restricted to `http://localhost:3000/*` and the Picker API | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_API_KEY` (the browser key), `GOOGLE_APP_ID` (the project **number**) |
+| **AI** (optional, [guide](docs/setup/ai-providers.md)) | Get an API key from [platform.claude.com](https://platform.claude.com) or any OpenAI-compatible endpoint | `LLM_PROVIDER=anthropic` (or `openai`), `LLM_API_KEY`, and optionally `LLM_MODEL` / `LLM_BASE_URL` |
+
+To apply the changes, run `docker compose up -d --wait` and open **Sources**. The *Connect* buttons
+become active once a provider is configured. Notes:
+
+- You need a Jira Cloud site. The [free plan](https://www.atlassian.com/software/jira/free) is enough.
+- While the Google app is in *Testing* mode, refresh tokens expire after 7 days. The app then shows
+  **Reconnect**.
+- `.env` is git-ignored. Never commit it or paste its values anywhere.
+- When deploying under another URL, update the callback URLs in both consoles and in
+  `ATLASSIAN_REDIRECT_URI` / `GOOGLE_REDIRECT_URI`. See [deployment](docs/deployment.md).
+
 ## What is inside
 
 | Capability | Where |
