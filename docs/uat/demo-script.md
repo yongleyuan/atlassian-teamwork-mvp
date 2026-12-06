@@ -27,6 +27,7 @@ Duration: about 15 minutes. Prerequisite: `docker compose up --build` is running
 ## Path B: real integration (≈ 5 min)
 
 Requires the OAuth apps from `docs/setup/` and a **test** Jira site and Drive account.
+For a longer version with seed content and 16 checkable cases, see [real-data-demo.md](real-data-demo.md).
 
 | # | Action | Expected |
 |---|--------|----------|
