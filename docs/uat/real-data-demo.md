@@ -23,9 +23,13 @@ Prerequisites:
 
 ### 1.1 Jira: project "Orion Mobile App" (key `ORN`)
 
-In your Jira Cloud site, go to **Projects → Create project → Scrum or Kanban → Team-managed**. Name it
+In your Jira Cloud site, go to **Projects → Create project → Scrum → Team-managed**. Name it
 `Orion Mobile App` and set the key to **`ORN`**. Create the issues **in this order** so the keys
 match the ones used below.
+
+> New to Jira? [Appendix A](#appendix-a-jira-step-by-step) walks through every click, from creating
+> a free site to linking issues. It also has a CSV shortcut. Newer Jira versions call issues
+> **work items**; the two terms mean the same thing.
 
 | Key | Type | Summary | Details to fill in |
 |-----|------|---------|--------------------|
@@ -47,6 +51,8 @@ them. The graph then has more than one person.
 
 Create these in **My Drive**. Put the first three in a folder named `Orion demo`. Leave the fourth
 **outside** the folder: it is the control file and you will **not** pick it.
+
+Step-by-step instructions are in [Appendix B](#appendix-b-google-drive-step-by-step).
 
 **Doc A, `Orion Offline Mode Design`**
 ```
@@ -267,3 +273,156 @@ Notes on variation with real data:
   display name, but only if the two names match exactly.
 - The exact `[S#]` numbering and ranking positions can shift slightly. What matters is that the
   expected items appear and every citation resolves.
+
+---
+
+## Appendix A: Jira step by step
+
+Allow about 15 minutes. Jira's UI changes from time to time. If a label below differs slightly,
+look for the closest match.
+
+### A.1 Get a free Jira Cloud site (skip if you have one)
+
+1. Open https://www.atlassian.com/software/jira/free and click **Get it free**.
+2. Sign up with an e-mail address (a test address is fine) and verify it.
+3. When asked for a **site name**, choose something like `orion-demo`. Your site becomes
+   `https://orion-demo.atlassian.net`.
+4. Skip the "invite teammates" and template questions, or pick anything. You create the real
+   project in the next step.
+
+You are the **site admin**. That matters for the CSV import (A.3) and for approving the app's
+OAuth consent.
+
+### A.2 Create the project
+
+1. In the top bar, go to **Projects → Create project**.
+2. Choose **Software development → Scrum → Use template**.
+3. Choose **Team-managed**.
+4. Set the name to `Orion Mobile App`. Click the **Key** field and change it to `ORN`.
+5. Click **Create project**. You land on the project's board.
+
+If Jira added sample work items to the project, delete them, or use a fresh project. Otherwise the
+numbering will not start at ORN-1. If your keys still end up different, that's fine: substitute
+your actual keys wherever ORN-n appears in the Google Docs text.
+
+### A.3 Create the six issues
+
+**Option 1: by hand (recommended, about 8 minutes)**
+
+For each row of the table in [1.1](#11-jira-project-orion-mobile-app-key-orn), **in order**:
+
+1. Click **+ Create** in the top bar. Check that **Project** shows *Orion Mobile App*.
+2. Set the **Work type** (Issue type) to *Epic*, *Task* or *Bug*.
+3. Paste the **Summary** and the **Description** text from the table.
+4. Click **Create**.
+
+You set the remaining fields in A.4 once all six exist.
+
+**Option 2: CSV import (shortcut)**
+
+[`seed/orion-jira-import.csv`](seed/orion-jira-import.csv) contains the six rows: summary, type,
+priority and description.
+
+1. Click the gear icon **⚙ → System**. In the sidebar, under *Import and export*, choose
+   **External system import → CSV**.
+2. Upload `orion-jira-import.csv` and click **Next**.
+3. Choose **Orion Mobile App** as the project. Keep the default delimiter (comma) and click **Next**.
+4. Map the columns: *Summary → Summary*, *Issue Type → Issue Type* (or *Work type*),
+   *Priority → Priority*, *Description → Description*. Click **Next**, then **Begin import**.
+5. Open the project and check that ORN-1 is the epic. Rows are imported top to bottom.
+
+Jira's CSV import **cannot set epic parents in team-managed projects**, and links and comments
+need extra columns. Set those by hand in A.4. It only takes a few minutes. If the importer
+refuses the team-managed project, use Option 1.
+
+### A.4 Set parents, status, assignee, priority, due date, comments and links
+
+Open each issue by clicking its key (for example **ORN-2**) on the board or in the backlog. The
+issue view has the description and activity on the left and a **Details** panel on the right.
+
+| Field | Where to set it |
+|-------|-----------------|
+| **Parent** (ORN-2 and ORN-3 → ORN-1) | At the top of the issue (breadcrumb area), click **Add parent** and choose *ORN-1 Offline mode*. Some layouts show a **Parent** field in Details instead. |
+| **Status** (ORN-2 *Done*, ORN-3 *In Progress*) | Click the status button next to the title area (it shows *To Do ▾*) and choose the new status. Dragging the card across board columns also works. |
+| **Assignee** (ORN-3 → you) | Details → **Assignee** → *Assign to me*. |
+| **Priority** (ORN-4 *High*, ORN-5 *Highest*) | Details → **Priority**. |
+| **Due date** (ORN-6) | Details → **Due date**. |
+| **Comment** (ORN-4) | Scroll to **Activity** at the bottom, click *Add a comment…*, paste *Security review is scheduled for Friday.* and click **Save**. |
+
+If **Priority** or **Due date** is not in the Details panel, the project's work type does not show
+it yet:
+1. Go to **Project settings → Work types** (or *Issue types*) and select *Task* (or *Bug*).
+2. Drag **Priority** or **Due date** from the field list on the right into the layout.
+3. Click **Save changes** and repeat for the other type if needed.
+
+**Links:**
+1. Open **ORN-4**. Under the title, click the **🔗 Link** button (or **••• → Link work item**).
+2. Choose **blocks**, type `ORN-3`, select it and click **Link**.
+3. Open **ORN-5** and repeat with **relates to** and `ORN-3`.
+4. Check: ORN-3 now lists *is blocked by ORN-4* and *relates to ORN-5* under **Linked work items**.
+
+**After Appendix B,** come back to **ORN-5** and add a comment: *See design:* followed by the Doc A
+link.
+
+### A.5 Quick check
+
+Open the **Backlog** (or **List**). You should see ORN-1 to ORN-6 with the right types. ORN-2 and
+ORN-3 show *Offline mode* as their epic, ORN-2 is Done and ORN-3 is In Progress.
+
+## Appendix B: Google Drive step by step
+
+Allow about 5 minutes. Use the Google account you added as a **test user** on the OAuth consent
+screen; only that account can connect.
+
+### B.1 Create the folder
+
+1. Open https://drive.google.com and make sure you are in **My Drive**.
+2. Click **+ New → New folder**, type `Orion demo` and click **Create**.
+
+### B.2 Create Docs A–C inside the folder
+
+Double-click **Orion demo** to open it, then for each of Doc A, Doc B and Doc C:
+
+1. Click **+ New → Google Docs → Blank document**. The new doc opens in a tab and is saved in the
+   folder you are in.
+2. Click the title **Untitled document** at the top left and type the exact title, for example
+   `Orion Offline Mode Design`. Press Enter.
+3. Copy the text from the matching block in [1.2](#12-google-drive-four-google-docs) and paste
+   it into the body. Edit → *Paste without formatting* (⌘⇧V / Ctrl+Shift+V) keeps it clean.
+4. Close the tab. Docs save automatically.
+
+The exact titles matter:
+- Doc B's title contains **sync**, so the app files it as a *Meeting*.
+- The case expectations refer to the docs by title.
+
+### B.3 Create Doc D outside the folder
+
+1. Go back to **My Drive** (left sidebar).
+2. Create **+ New → Google Docs → Blank document** here, **not** inside *Orion demo*.
+3. Title it `Orion budget (private)` and paste its one line.
+
+### B.4 Copy Doc A's link for Jira
+
+1. Open **Orion Offline Mode Design** and click **Share → Copy link**. The browser address-bar URL
+   (`https://docs.google.com/document/d/…/edit`) works just as well.
+2. Paste it into the comment on **ORN-5** (see A.4).
+
+You don't need to change sharing settings. The app reads the file with your own permission.
+
+### B.5 Quick check
+
+- **My Drive** contains the `Orion demo` folder and `Orion budget (private)`.
+- `Orion demo` contains exactly three docs:
+  - Orion Offline Mode Design
+  - Orion weekly sync 2026-12-04
+  - Orion 2.0 release checklist
+
+### B.6 Picking the files in the app (used in Case 3)
+
+When the Google Picker opens from **Choose files**:
+
+1. Open the **Orion demo** folder.
+2. Select the three docs. Hold ⌘ (macOS) or Ctrl to select more than one.
+3. Click **Select**.
+
+Never select *Orion budget (private)*. Case 6 and Case 12 rely on the app never having seen it.
